@@ -140,7 +140,7 @@ class EquipmentRepository {
   }
 
   // INSERT NEW EQUIPMENT RECORD
-  async create({ name, category, depot, dailyRate, status }) {
+  async create({ name, serialNumber, category, depot, dailyRate, status }) {
     const connection = await this.pool.getConnection();
     try {
       await connection.beginTransaction();
@@ -148,16 +148,23 @@ class EquipmentRepository {
       const categoryId = await this.resolveCategoryId(connection, category);
       const depotId = await this.resolveDepotId(connection, depot);
       const dbStatus = status === 'available' ? 'available' : 'maintenance';
+      const generatedSerial = serialNumber || `SN-${Date.now()}`;
 
       const [result] = await connection.execute(
-        'INSERT INTO equipment (name, category_id, depot_id, daily_rate, status) VALUES (?, ?, ?, ?, ?)',
-        [name, categoryId, depotId, dailyRate, dbStatus]
+        'INSERT INTO equipment (name, serial_number, category_id, depot_id, daily_rate, status) VALUES (?, ?, ?, ?, ?, ?)',
+        [name, generatedSerial, categoryId, depotId, dailyRate, dbStatus]
       );
 
       await connection.commit();
       return this.findById(result.insertId);
     } catch (error) {
       await connection.rollback();
+      if (error.code === 'ER_DUP_ENTRY') {
+        const conflictError = new Error('Equipment with this name or serial number already exists');
+        conflictError.statusCode = 409;
+        conflictError.code = 'DUPLICATE_EQUIPMENT';
+        throw conflictError;
+      }
       throw error;
     } finally {
       connection.release();

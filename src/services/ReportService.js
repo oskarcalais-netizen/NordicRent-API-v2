@@ -15,7 +15,18 @@ class ReportService {
       throw new ApiError(404, 'NOT_FOUND', `Equipment ${reportData.equipmentId} not found`);
     }
 
-    const created = await this.reportRepository.create(reportData);
+    const normalizedChecklist = Array.isArray(reportData.checklist)
+      ? reportData.checklist.map((entry) =>
+          typeof entry === 'string'
+            ? { item: entry, passed: true }
+            : entry
+        )
+      : [];
+
+    const created = await this.reportRepository.create({
+      ...reportData,
+      checklist: normalizedChecklist,
+    });
     return toApiReport(created);
   }
 

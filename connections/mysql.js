@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const dbManager = require('../db');
+const dbManager = require('../db'); // <-- ARTIFACT FROM V1
 
 // -------------------------------------------------------------
 // MYSQL ROUTES (EQUIPMENT AND TRANSACTION HANDLING)

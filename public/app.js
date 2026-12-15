@@ -1,7 +1,5 @@
-/* NordicRent client. Teach: fetch sends HTTP requests; no SQL or database access happens in the browser. */
 'use strict';
 
-// Shared state is for the screen only. The API remains the source of truth after refresh.
 const API = '/api/equipment';
 let inventory = [];
 let editingId = null;
@@ -11,8 +9,6 @@ const rowsElement = byId('equipment-rows');
 const dialog = byId('equipment-dialog');
 const form = byId('equipment-form');
 
-// Teach: always inspect response.ok. fetch() resolves even for 400, 404 and 500.
-// Teach: some successful responses (DELETE 204) have no response body at all.
 async function request(url, options = {}) {
   let response;
   try {
@@ -29,14 +25,11 @@ async function request(url, options = {}) {
     try { data = JSON.parse(raw); } catch { throw new Error('The API returned invalid JSON.'); }
   }
   if (!response.ok) {
-    // Prefer the structured API v2 error shape; provide a safe fallback for legacy endpoints.
     throw new Error(data?.error?.message || data?.message || `Request failed (HTTP ${response.status})`);
   }
   return data;
 }
 
-// Teach: normalizing data at the UI boundary is easier than changing the old MySQL schema.
-// Students may map SQL column names to this contract in their backend adapter.
 function normalize(record) {
   return {
     id: Number(record.id), name: String(record.name || ''),
@@ -49,14 +42,13 @@ function normalize(record) {
 
 function showToast(message, isError = false) {
   const toast = byId('toast');
-  toast.textContent = message; // textContent prevents HTML/script injection.
+  toast.textContent = message;
   toast.classList.toggle('error', isError);
   toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
 }
 
-// Teach: rendering does not mutate inventory, it only reads it and paints DOM elements.
 function td(text, className = '') {
   const el = document.createElement('td');
   el.textContent = String(text);
@@ -102,7 +94,6 @@ function render() {
 async function loadInventory() {
   try {
     const data = await request(API);
-    // The contract is an array of items; this tells students what their GET must return.
     if (!Array.isArray(data)) throw new Error('GET /api/equipment must return a JSON array.');
     inventory = data.map(normalize);
     const health = byId('health-status'); health.classList.remove('offline'); health.textContent = 'API connected';
@@ -128,7 +119,6 @@ async function submitForm(event) {
     depot: form.elements.depot.value.trim(), dailyRate: Number(form.elements.dailyRate.value),
     status: form.elements.status.value
   };
-  // UX checks are helpful, but the backend MUST independently validate everything.
   if (input.name.length < 2 || input.category.length < 2 || input.depot.length < 2 || !Number.isFinite(input.dailyRate) || input.dailyRate <= 0) {
     byId('form-error').textContent = 'Enter a valid name, category, depot and a daily rate above zero.';
     byId('form-error').hidden = false; return;
@@ -152,7 +142,6 @@ async function deleteItem(item) {
   } catch (error) { showToast(error.message, true); }
 }
 
-// The handlers are registered only after the DOM is ready because the script uses defer.
 byId('add-btn').addEventListener('click', () => openEditor());
 byId('refresh-btn').addEventListener('click', loadInventory);
 byId('search').addEventListener('input', render);

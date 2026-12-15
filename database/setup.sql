@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     depot_id INT NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'confirmed',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_dates CHECK (end_date >= start_date),
     FOREIGN KEY (customer_id) REFERENCES customers (customer_id) ON DELETE RESTRICT,

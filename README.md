@@ -10,13 +10,21 @@ A hybrid database solution (**MySQL** + **MongoDB**) built with Node.js and Expr
 
 ---
 
-## Installation & Database Setup
+### Tested Environment
 
-1. **Install dependencies:**
+- **Operating System:** Windows 10 Home (64-bit)
+- **Runtime:** Node.js (v20+ / v24) & npm
+- **Databases:** Local MySQL 8.x & MongoDB Community Server (bound to `127.0.0.1`)
 
-   ```bash
-   npm install
-   ```
+---
+
+### 1. Install Dependencies
+
+Clone or extract the project folder, open a terminal in the project root, and install the required packages:
+
+```bash
+npm install
+```
 
 2. **Configure environment variables:**
    Copy `.env.example` into a new file named `.env` in the project root and enter the password for the application user (never use the `root` account in the application):
@@ -69,4 +77,4 @@ Inspection protocols (`reports`) vary significantly in structure depending on th
 
 ### Transaction Management (ACID)
 
-The `POST /api/bookings` endpoint uses an atomic MySQL transaction (`beginTransaction`, `commit`, `rollback`). The main booking record is created in `bookings`, the equipment rows are locked using `SELECT ... FOR UPDATE` to prevent double-booking already rented items, the line items are inserted into `booking_lines`, and the equipment status is updated to `'rented'`. If any step fails, `rollback()` is executed so that no partial bookings are persisted in the database.
+The `POST /api/bookings` endpoint uses an atomic MySQL transaction (`beginTransaction`, `commit`, `rollback`). The main booking record is created in `bookings`, the equipment rows are locked using `SELECT ... FOR UPDATE` to prevent double-booking already rented items, the line items are inserted into `booking_lines`, and the equipment status is locked with `SELECT ... FOR UPDATE`. If any step fails, `rollback()` is executed so that no partial bookings are persisted in the database.
