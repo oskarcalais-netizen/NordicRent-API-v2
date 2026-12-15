@@ -117,6 +117,20 @@
         },
         {
           "name": "POST Create Equipment (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set(\"newEquipmentId\", data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -127,7 +141,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Expedition Sea Kayak\",\n  \"category\": \"Water sports\",\n  \"depot\": \"Malmö\",\n  \"dailyRate\": 399,\n  \"status\": \"available\"\n}"
+              "raw": "{\n  \"name\": \"Expedition Sea Kayak {{$randomInt}}\",\n  \"category\": \"Water sports\",\n  \"depot\": \"Malmö\",\n  \"dailyRate\": 399,\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/equipment",

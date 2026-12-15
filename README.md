@@ -78,3 +78,7 @@ Inspection protocols (`reports`) vary significantly in structure depending on th
 ### Transaction Management (ACID)
 
 The `POST /api/bookings` endpoint uses an atomic MySQL transaction (`beginTransaction`, `commit`, `rollback`). The main booking record is created in `bookings`, the equipment rows are locked using `SELECT ... FOR UPDATE` to prevent double-booking already rented items, the line items are inserted into `booking_lines`, and the equipment status is locked with `SELECT ... FOR UPDATE`. If any step fails, `rollback()` is executed so that no partial bookings are persisted in the database.
+
+### Swagger UI
+
+http://localhost:3000/api-docs/#/
